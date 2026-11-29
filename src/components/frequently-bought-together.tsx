@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useCart } from '@/lib/cart-context';
+import { TRACKSUIT_COLORS, TRACKSUIT_SIZES, hoodieName, pantsName } from '@/lib/tracksuit-colors';
 
 interface BundleProduct {
   id: string;
@@ -37,28 +38,25 @@ const bundleProducts: Record<string, BundleProduct> = {
     price: 250,
     sizes: ['S', 'M', 'L', 'XL'],
   },
-  'track-pants-black': {
-    id: 'track-pants-black',
-    name: 'SCORPIONX TRACK PANTS BLACK',
-    image: '/bkp.jpeg',
-    price: 270,
-    sizes: ['M', 'L', 'XL'],
-  },
-  'zipup-hoodie-black': {
-    id: 'zipup-hoodie-black',
-    name: 'SCORPIONX ZIPUP HOODIE BLACK',
-    image: '/bk2.jpeg',
-    price: 250,
-    sizes: ['M', 'L', 'XL'],
-  },
+  // Black / brown / grey / burgundy tracksuit colorways
+  ...Object.fromEntries(
+    TRACKSUIT_COLORS.flatMap((c) => [
+      [c.pantsId, { id: c.pantsId, name: pantsName(c), image: c.pantsImages[0], price: 270, sizes: TRACKSUIT_SIZES }],
+      [c.hoodieId, { id: c.hoodieId, name: hoodieName(c), image: c.hoodieImages[0], price: 250, sizes: TRACKSUIT_SIZES }],
+    ])
+  ),
 };
 
 // Each product is suggested with the matching piece of the same colorway
 const bundlePartners: Record<string, string> = {
   'sweat': 'track-sweater',
   'track-sweater': 'sweat',
-  'track-pants-black': 'zipup-hoodie-black',
-  'zipup-hoodie-black': 'track-pants-black',
+  ...Object.fromEntries(
+    TRACKSUIT_COLORS.flatMap((c) => [
+      [c.pantsId, c.hoodieId],
+      [c.hoodieId, c.pantsId],
+    ])
+  ),
 };
 
 const BUNDLE_PRICE = 475;

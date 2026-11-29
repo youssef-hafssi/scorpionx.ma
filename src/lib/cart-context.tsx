@@ -1,10 +1,11 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { TRACKSUIT_COLORS } from './tracksuit-colors';
 
 // Bundle configuration
-const TRACK_PANTS_IDS = ['sweat', 'track-pants-black'];
-const ZIPUP_HOODIE_IDS = ['track-sweater', 'zipup-hoodie-black'];
+const TRACK_PANTS_IDS = ['sweat', ...TRACKSUIT_COLORS.map((c) => c.pantsId)];
+const ZIPUP_HOODIE_IDS = ['track-sweater', ...TRACKSUIT_COLORS.map((c) => c.hoodieId)];
 const TRACK_BUNDLE = {
   products: [...TRACK_PANTS_IDS, ...ZIPUP_HOODIE_IDS],
   bundlePrice: 475,

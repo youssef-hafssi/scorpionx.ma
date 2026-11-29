@@ -1,3 +1,5 @@
+import { TRACKSUIT_COLORS } from './tracksuit-colors';
+
 /**
  * Dynamic pricing utility for the product
  * Handles bulk pricing discounts based on quantity
@@ -178,25 +180,23 @@ export const getLeggingsPricingTable = () => {
 };
 
 // Track pants / zip-up hoodie colorways share the same pricing and bundle together
-export const TRACK_PANTS_IDS = ['sweat', 'track-pants-black'];
-export const ZIPUP_HOODIE_IDS = ['track-sweater', 'zipup-hoodie-black'];
+export const TRACK_PANTS_IDS = ['sweat', ...TRACKSUIT_COLORS.map((c) => c.pantsId)];
+export const ZIPUP_HOODIE_IDS = ['track-sweater', ...TRACKSUIT_COLORS.map((c) => c.hoodieId)];
 
 // Bundle Configuration
 export const TRACK_BUNDLE = {
   products: [...TRACK_PANTS_IDS, ...ZIPUP_HOODIE_IDS],
   bundlePrice: 475, // Price for 1 bundle
-  bundlePriceMultiple: 440, // Price per bundle for 2+ bundles
-  bundleShipping: 35, // Flat shipping for 2+ bundles
+  extraBundleDiscount: 30, // Each bundle after the first is 30 DH off
   individualTotal: 520, // 270 + 250
   savings: 45, // Savings for 1 bundle
 };
 
 // Calculate bundle price based on quantity
+// (475 × bundles) − 30 for every bundle after the first: 1 = 475, 2 = 920, 3 = 1365, ...
 export const calculateBundlePrice = (bundleCount: number): number => {
-  if (bundleCount === 0) return 0;
-  if (bundleCount === 1) return TRACK_BUNDLE.bundlePrice; // 475 DH
-  // For 2+ bundles: (number of bundles × 440) + 35
-  return (bundleCount * TRACK_BUNDLE.bundlePriceMultiple) + TRACK_BUNDLE.bundleShipping;
+  if (bundleCount <= 0) return 0;
+  return bundleCount * TRACK_BUNDLE.bundlePrice - (bundleCount - 1) * TRACK_BUNDLE.extraBundleDiscount;
 };
 
 // Calculate bundle savings

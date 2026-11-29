@@ -3,9 +3,35 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { TRACKSUIT_COLORS } from '@/lib/tracksuit-colors';
 
 export default function CollectionPage() {
-  const products = [
+  const products: {
+    id: string;
+    name: string;
+    description: string;
+    price: number;
+    originalPrice: number;
+    image: string;
+    slug: string;
+    available: boolean;
+    comingSoon?: boolean;
+    onSale: boolean;
+    hasColors?: boolean;
+  }[] = [
+    {
+      id: 'tracksuit',
+      name: 'SCORPIONX TRACKPANTS BAGGY + ZIPUP HOODIE CROPPED',
+      description: 'The full set: cropped zip-up hoodie + baggy track pants, in 4 colors.',
+      price: 475,
+      originalPrice: 520,
+      image: '/tracksuit/cover.jpg',
+      slug: '/tracksuit',
+      available: true,
+      comingSoon: false,
+      onSale: true,
+      hasColors: true,
+    },
     {
       id: 'track-pants-black',
       name: 'SCORPIONX TRACK PANTS BLACK',
@@ -15,6 +41,7 @@ export default function CollectionPage() {
       image: '/bkp.jpeg',
       slug: '/track-pants-black',
       available: true,
+      hasColors: true,
       comingSoon: false,
       onSale: false,
     },
@@ -27,6 +54,7 @@ export default function CollectionPage() {
       image: '/bk2.jpeg',
       slug: '/zipup-hoodie-black',
       available: true,
+      hasColors: true,
       comingSoon: false,
       onSale: false,
     },
@@ -145,6 +173,21 @@ export default function CollectionPage() {
                 </Link>                <p className="text-gray-600 text-sm mb-4 line-clamp-2 flex-1">
                   {product.description}
                 </p>
+
+                {product.hasColors && (
+                  <div className="flex gap-2 mb-4">
+                    {TRACKSUIT_COLORS.map((color) => (
+                      <Link
+                        key={color.key}
+                        href={color.key === 'black' ? product.slug : `${product.slug}?color=${color.key}`}
+                        title={color.label}
+                        aria-label={`${product.name} – ${color.label}`}
+                        className="w-5 h-5 rounded-full border border-gray-300 hover:ring-2 hover:ring-black hover:ring-offset-1 transition"
+                        style={{ backgroundColor: color.swatch }}
+                      />
+                    ))}
+                  </div>
+                )}
 
                 {/* CTA Button */}
                 {product.available ? (

@@ -7,6 +7,15 @@ import { Button } from '@/components/ui/button';
 import { useCart } from '@/lib/cart-context';
 import { calculateTrackSweaterPrice, getTrackSweaterPricePerItem } from '@/lib/pricing';
 import { FrequentlyBoughtTogether } from '@/components/frequently-bought-together';
+import { ColorSelector } from '@/components/color-selector';
+import {
+  TRACKSUIT_COLORS,
+  TRACKSUIT_SIZES,
+  TracksuitColor,
+  hoodieName,
+  readColorFromUrl,
+  writeColorToUrl,
+} from '@/lib/tracksuit-colors';
 
 interface StockInfo {
   available: boolean;
@@ -28,15 +37,33 @@ export default function ZipupHoodieBlackPage() {
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState('');
   const [stockData, setStockData] = useState<Record<string, StockInfo>>({});
-  const [stockLoading, setStockLoading] = useState(true);  const [stockMessage, setStockMessage] = useState('In Stock. Ready to Ship.');
-  const [selectedMainImage, setSelectedMainImage] = useState('/bk2.jpeg');
+  const [stockLoading, setStockLoading] = useState(true);
+  const [stockMessage, setStockMessage] = useState('In Stock. Ready to Ship.');
+  const [color, setColor] = useState<TracksuitColor>(TRACKSUIT_COLORS[0]);
+  const [selectedMainImage, setSelectedMainImage] = useState(TRACKSUIT_COLORS[0].hoodieImages[0]);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
-  const productSizes = ['M', 'L', 'XL'];  // Hardcoded product data
+  const productSizes = TRACKSUIT_SIZES;
+
+  const selectColor = (next: TracksuitColor, updateUrl = true) => {
+    setColor(next);
+    setSelectedMainImage(next.hoodieImages[0]);
+    setSelectedSize('');
+    setQuantity(1);
+    if (updateUrl) writeColorToUrl(next.key);
+  };
+
+  // Pick up ?color= from the URL (e.g. links from the collection page)
+  useEffect(() => {
+    const fromUrl = readColorFromUrl();
+    if (fromUrl.key !== TRACKSUIT_COLORS[0].key) selectColor(fromUrl, false);
+  }, []);
+
+  // Hardcoded product data (id, name and images follow the selected color)
   const productData: ProductData = {
-    id: 'zipup-hoodie-black',
-    name: 'SCORPIONX ZIPUP HOODIE BLACK',
+    id: color.hoodieId,
+    name: hoodieName(color),
     description: `Premium quality cropped zip-up hoodie designed for comfort and style
 
 • Fit: Baggy / Comfortable
@@ -47,20 +74,24 @@ export default function ZipupHoodieBlackPage() {
 • Gender: Unisex`,
     price: 250,
     originalPrice: 350,
-    image: '/bk2.jpeg'
+    image: color.hoodieImages[0]
   };
   // Product images for gallery
-  const additionalImages: string[] = ['/bk2.jpeg', '/bk3.jpeg', '/bk4.jpeg', '/bk1.jpeg'];
+  const additionalImages: string[] = color.hoodieImages;
 
   const totalPrice = calculateTrackSweaterPrice(quantity);
   const pricePerItem = getTrackSweaterPricePerItem(quantity);
-  // Fetch only stock data from database
+  // Fetch only stock data from database (per color)
   useEffect(() => {
+    let cancelled = false;
+    setStockLoading(true);
     const fetchStock = async () => {
       try {
-        const response = await fetch('/api/product-stock?productId=zipup-hoodie-black');
+        const response = await fetch(`/api/product-stock?productId=${productData.id}`);
+        if (cancelled) return;
         if (response.ok) {
           const data = await response.json();
+          if (cancelled) return;
           setStockData(data.stockInfo || {});
           setStockMessage(data.message || 'In Stock. Ready to Ship.');
         } else {
@@ -69,16 +100,20 @@ export default function ZipupHoodieBlackPage() {
           setStockMessage('Stock information unavailable');
         }
       } catch (error) {
+        if (cancelled) return;
         console.error('Error fetching stock:', error);
         setStockData({});
         setStockMessage('Stock information unavailable');
       } finally {
-        setStockLoading(false);
+        if (!cancelled) setStockLoading(false);
       }
     };
 
     fetchStock();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [productData.id]);
 
   const handleAddToCart = () => {
     if (!selectedSize) {
@@ -274,6 +309,8 @@ export default function ZipupHoodieBlackPage() {
 
           <div className="mt-6 space-y-6">
             <div className="space-y-4">
+              <ColorSelector selected={color} onSelect={(c) => selectColor(c)} />
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-3">Size</label>
                 <div className="flex gap-2 flex-wrap">
@@ -412,7 +449,7 @@ export default function ZipupHoodieBlackPage() {
           </div>
         </div>
       </div>      {/* Frequently Bought Together Bundle */}
-      <FrequentlyBoughtTogether currentProductId="zipup-hoodie-black" />
+      <FrequentlyBoughtTogether key={productData.id} currentProductId={productData.id} />
 
       {/* Image Zoom Modal */}
       {isZoomOpen && selectedMainImage && (

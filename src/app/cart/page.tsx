@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useCart } from '@/lib/cart-context';
-import { calculateCartTotalWithBundles, TRACK_BUNDLE, calculateBundleSavings, getTrackBundleCount } from '@/lib/pricing';
+import { calculateCartTotalWithBundles, calculateBundlePrice, TRACK_BUNDLE, calculateBundleSavings, getTrackBundleCount } from '@/lib/pricing';
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, clearCart } = useCart();
@@ -167,7 +167,7 @@ export default function CartPage() {
                       🎉 Bundle Deal! You save {calculateBundleSavings(bundleCount)} DH
                     </p>
                     <p className="text-green-600 text-xs mt-1">
-                      {bundleCount} Bundle{bundleCount > 1 ? 's' : ''}: {bundleCount === 1 ? TRACK_BUNDLE.bundlePrice : `(${bundleCount} × 440) + 35 = ${(bundleCount * 440) + 35}`} DH
+                      {bundleCount} Bundle{bundleCount > 1 ? 's' : ''}: {bundleCount === 1 ? TRACK_BUNDLE.bundlePrice : `(${bundleCount} × ${TRACK_BUNDLE.bundlePrice}) − ${(bundleCount - 1) * TRACK_BUNDLE.extraBundleDiscount} = ${calculateBundlePrice(bundleCount)}`} DH
                     </p>
                   </div>
                 )}
