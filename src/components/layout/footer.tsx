@@ -69,7 +69,7 @@ export function Footer() {
               href="/conditions-generales"
               className="text-sm font-medium text-gray-700 underline underline-offset-4 hover:text-gray-900 transition"
             >
-              Conditions générales et politiques
+              Terms and Policies
             </Link>
           </div>
         </div>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Conditions générales – Terms of Service - ScorpionX',
+  title: 'Terms of Service - ScorpionX',
   description: 'Terms of Service of ScorpionX: prices, delivery, returns, payment and more.',
 };
 
@@ -119,7 +119,7 @@ export default function ConditionsGeneralesPage() {
       <nav className="mb-6 text-sm text-gray-500">
         <Link href="/" className="hover:text-gray-700">Home</Link>
         <span className="mx-2">›</span>
-        <span className="text-gray-700">Conditions générales et politiques</span>
+        <span className="text-gray-700">Terms and Policies</span>
       </nav>
 
       <article className="max-w-3xl mx-auto">
