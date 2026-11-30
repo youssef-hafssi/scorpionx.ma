@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export function Footer() {
   return (
@@ -61,6 +62,15 @@ export function Footer() {
               </svg>
               +212 617 603 374
             </a>
+          </div>
+
+          <div className="mt-4">
+            <Link
+              href="/conditions-generales"
+              className="text-sm font-medium text-gray-700 underline underline-offset-4 hover:text-gray-900 transition"
+            >
+              Conditions générales et politiques
+            </Link>
           </div>
         </div>
 

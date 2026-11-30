@@ -130,6 +130,14 @@
   html, body, h1, h2, h3, h4, h5, h6, p, span, div, a, button, input, textarea, select, label {
     font-family: 'SF Mono', Monaco, Inconsolata, 'Roboto Mono', Consolas, monospace;
   }
+
+  /* Arabic text: monospace fonts break Arabic letter joining.
+     Lives in the same layer as .sf-mono-font so its !important can win. */
+  .sf-mono-font .arabic-text,
+  .sf-mono-font .arabic-text * {
+    font-family: Tahoma, 'Segoe UI', Arial, sans-serif !important;
+    letter-spacing: normal !important;
+  }
 }
 
 /* Logo Morph Animations */
