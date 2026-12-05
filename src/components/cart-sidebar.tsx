@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/lib/cart-context';
-import { calculateCartTotalWithBundles, TRACK_BUNDLE, calculateBundleSavings, getTrackBundleCount } from '@/lib/pricing';
+import { calculateCartTotalWithBundles, calculateBundleSavings, getTrackBundleCount } from '@/lib/pricing';
 import { X, ShoppingCart, Plus, Minus, Trash2 } from 'lucide-react';
 
 interface CartSidebarProps {

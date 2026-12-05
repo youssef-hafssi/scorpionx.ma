@@ -77,72 +77,36 @@ export const getTojiPricingTable = () => {
   ];
 };
 
-// Sweat/Track Pants Pricing
-export const calculateSweatPrice = (quantity: number): number => {
-  if (quantity === 1) return 270;
-  // For 2+ items: 235 DH each + 35 DH shipping
-  return (quantity * 235) + 35;
+// Black Friday: track pants / zip-up hoodie are 10% off for 1 piece, 15% off from 2 pieces
+export const TRACK_PANTS_BASE_PRICE = 270;
+export const ZIPUP_HOODIE_BASE_PRICE = 250;
+export const SINGLE_DISCOUNT = 0.10;
+export const MULTI_DISCOUNT = 0.15;
+
+export const getPieceDiscount = (quantity: number): number =>
+  quantity >= 2 ? MULTI_DISCOUNT : SINGLE_DISCOUNT;
+
+const discountedTotal = (basePrice: number, quantity: number): number => {
+  if (quantity <= 0) return 0;
+  return Math.round(basePrice * quantity * (1 - getPieceDiscount(quantity)));
 };
+
+// Sweat/Track Pants Pricing (1 = 243, 2 = 459, 3 = 689 ...)
+export const calculateSweatPrice = (quantity: number): number =>
+  discountedTotal(TRACK_PANTS_BASE_PRICE, quantity);
 
 export const getSweatPricePerItem = (quantity: number): number => {
   const totalPrice = calculateSweatPrice(quantity);
   return totalPrice / quantity;
 };
 
-export const getSweatPricingInfo = (quantity: number) => {
-  const totalPrice = calculateSweatPrice(quantity);
-  const pricePerItem = getSweatPricePerItem(quantity);
-  const hasBulkDiscount = quantity > 1;
-
-  return {
-    totalPrice,
-    pricePerItem,
-    hasBulkDiscount,
-    quantity
-  };
-};
-
-export const getSweatPricingTable = () => {
-  return [
-    { quantity: 1, totalPrice: 270, pricePerItem: 270 },
-    { quantity: 2, totalPrice: 505, pricePerItem: 252.5 },
-    { quantity: 3, totalPrice: 740, pricePerItem: 246.67 },
-    { quantity: '4+', totalPrice: 'varies', pricePerItem: 235 }
-  ];
-};
-
-// Track Sweater Pricing
-export const calculateTrackSweaterPrice = (quantity: number): number => {
-  if (quantity === 1) return 250;
-  // For 2+ items: 215 DH each + 35 DH shipping
-  return (quantity * 215) + 35;
-};
+// Track Sweater / Zip-up Hoodie Pricing (1 = 225, 2 = 425, 3 = 638 ...)
+export const calculateTrackSweaterPrice = (quantity: number): number =>
+  discountedTotal(ZIPUP_HOODIE_BASE_PRICE, quantity);
 
 export const getTrackSweaterPricePerItem = (quantity: number): number => {
   const totalPrice = calculateTrackSweaterPrice(quantity);
   return totalPrice / quantity;
-};
-
-export const getTrackSweaterPricingInfo = (quantity: number) => {
-  const totalPrice = calculateTrackSweaterPrice(quantity);
-  const pricePerItem = getTrackSweaterPricePerItem(quantity);
-  const hasBulkDiscount = quantity > 1;
-
-  return {
-    totalPrice,
-    pricePerItem,
-    hasBulkDiscount,
-    quantity
-  };
-};
-
-export const getTrackSweaterPricingTable = () => {
-  return [
-    { quantity: 1, totalPrice: 250, pricePerItem: 250 },
-    { quantity: 2, totalPrice: 465, pricePerItem: 232.5 },
-    { quantity: 3, totalPrice: 680, pricePerItem: 226.67 },
-    { quantity: '4+', totalPrice: 'varies', pricePerItem: 215 }
-  ];
 };
 
 // Awrah Cover Leggings Pricing (1 = 140, 2 = 200, 3 = 280, each additional item after that = +80)
@@ -183,29 +147,36 @@ export const getLeggingsPricingTable = () => {
 export const TRACK_PANTS_IDS = ['sweat', ...TRACKSUIT_COLORS.map((c) => c.pantsId)];
 export const ZIPUP_HOODIE_IDS = ['track-sweater', ...TRACKSUIT_COLORS.map((c) => c.hoodieId)];
 
-// Bundle Configuration
+/// Bundle Configuration (Black Friday)
+// Full set (hoodie + pants): 1 = 430, 2 = 799, 3 = 1350, then +350 per extra set
+const BUNDLE_PRICES = [0, 430, 799, 1350];
+const BUNDLE_ORIGINAL_PRICES = [0, 520, 1020, 1650];
+
 export const TRACK_BUNDLE = {
   products: [...TRACK_PANTS_IDS, ...ZIPUP_HOODIE_IDS],
-  bundlePrice: 475, // Price for 1 bundle
-  extraBundleDiscount: 30, // Each bundle after the first is 30 DH off
-  individualTotal: 520, // 270 + 250
-  savings: 45, // Savings for 1 bundle
+  bundlePrice: BUNDLE_PRICES[1], // Price for 1 bundle
+  extraBundlePrice: 350, // Each set after the 3rd
+  individualTotal: TRACK_PANTS_BASE_PRICE + ZIPUP_HOODIE_BASE_PRICE, // 520
 };
 
-// Calculate bundle price based on quantity
-// (475 × bundles) − 30 for every bundle after the first: 1 = 475, 2 = 920, 3 = 1365, ...
 export const calculateBundlePrice = (bundleCount: number): number => {
   if (bundleCount <= 0) return 0;
-  return bundleCount * TRACK_BUNDLE.bundlePrice - (bundleCount - 1) * TRACK_BUNDLE.extraBundleDiscount;
+  if (bundleCount < BUNDLE_PRICES.length) return BUNDLE_PRICES[bundleCount];
+  return BUNDLE_PRICES[3] + (bundleCount - 3) * TRACK_BUNDLE.extraBundlePrice;
 };
 
-// Calculate bundle savings
-export const calculateBundleSavings = (bundleCount: number): number => {
-  if (bundleCount === 0) return 0;
-  const individualTotal = bundleCount * TRACK_BUNDLE.individualTotal; // 520 DH per bundle
-  const bundleTotal = calculateBundlePrice(bundleCount);
-  return individualTotal - bundleTotal;
+// "Before" price shown struck through
+export const calculateBundleOriginalPrice = (bundleCount: number): number => {
+  if (bundleCount <= 0) return 0;
+  if (bundleCount < BUNDLE_ORIGINAL_PRICES.length) return BUNDLE_ORIGINAL_PRICES[bundleCount];
+  return BUNDLE_ORIGINAL_PRICES[3] + (bundleCount - 3) * TRACK_BUNDLE.individualTotal;
 };
+
+export const calculateBundleSavings = (bundleCount: number): number =>
+  calculateBundleOriginalPrice(bundleCount) - calculateBundlePrice(bundleCount);
+
+export const percentOff = (original: number, price: number): number =>
+  original > 0 ? Math.round(((original - price) / original) * 100) : 0;
 
 // Smart pricing calculator - applies correct pricing based on product ID
 export const calculateProductPrice = (productId: string, quantity: number): number => {

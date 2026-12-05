@@ -4,6 +4,10 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useCart } from '@/lib/cart-context';
 import { TRACKSUIT_COLORS, TRACKSUIT_SIZES, hoodieName, pantsName } from '@/lib/tracksuit-colors';
+import { calculateBundlePrice, calculateSweatPrice, calculateTrackSweaterPrice, TRACK_BUNDLE } from '@/lib/pricing';
+
+const PANTS_PRICE = calculateSweatPrice(1);
+const HOODIE_PRICE = calculateTrackSweaterPrice(1);
 
 interface BundleProduct {
   id: string;
@@ -28,21 +32,21 @@ const bundleProducts: Record<string, BundleProduct> = {
     id: 'sweat',
     name: 'SCORPIONX TRACK PANTS MIDNIGHT BLUE',
     image: '/pant2.png',
-    price: 270,
+    price: PANTS_PRICE,
     sizes: ['S', 'M', 'L', 'XL'],
   },
   'track-sweater': {
     id: 'track-sweater',
     name: 'SCORPIONX ZIPUP HOODIE MIDNIGHT BLUE',
     image: '/zipup4.png',
-    price: 250,
+    price: HOODIE_PRICE,
     sizes: ['S', 'M', 'L', 'XL'],
   },
   // Black / brown / grey / burgundy tracksuit colorways
   ...Object.fromEntries(
     TRACKSUIT_COLORS.flatMap((c) => [
-      [c.pantsId, { id: c.pantsId, name: pantsName(c), image: c.pantsImages[0], price: 270, sizes: TRACKSUIT_SIZES }],
-      [c.hoodieId, { id: c.hoodieId, name: hoodieName(c), image: c.hoodieImages[0], price: 250, sizes: TRACKSUIT_SIZES }],
+      [c.pantsId, { id: c.pantsId, name: pantsName(c), image: c.pantsImages[0], price: PANTS_PRICE, sizes: TRACKSUIT_SIZES }],
+      [c.hoodieId, { id: c.hoodieId, name: hoodieName(c), image: c.hoodieImages[0], price: HOODIE_PRICE, sizes: TRACKSUIT_SIZES }],
     ])
   ),
 };
@@ -59,7 +63,7 @@ const bundlePartners: Record<string, string> = {
   ),
 };
 
-const BUNDLE_PRICE = 475;
+const BUNDLE_PRICE = calculateBundlePrice(1);
 
 export function FrequentlyBoughtTogether({ currentProductId }: FrequentlyBoughtTogetherProps) {
   const { addItem } = useCart();
@@ -374,7 +378,7 @@ export function FrequentlyBoughtTogether({ currentProductId }: FrequentlyBoughtT
         {getSelectedCount() === 2 && currentProductInStock && otherProductInStock && (
           <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
             <p className="text-green-700 font-medium">
-              🎉 BIG PROMO!!! You save {(currentProduct.price + otherProduct.price - BUNDLE_PRICE).toFixed(2)} dh by buying both together!
+              🎉 BIG PROMO!!! The full set is {BUNDLE_PRICE} dh instead of {TRACK_BUNDLE.individualTotal} dh!
             </p>
           </div>
         )}

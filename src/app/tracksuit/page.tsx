@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/lib/cart-context';
-import { calculateBundlePrice } from '@/lib/pricing';
+import { calculateBundlePrice, calculateBundleOriginalPrice, percentOff, TRACK_BUNDLE } from '@/lib/pricing';
 import { ColorSelector } from '@/components/color-selector';
 import {
   TRACKSUIT_COLORS,
@@ -109,7 +109,7 @@ export default function TracksuitEnsemblePage() {
   const allSoldOut = !stockLoading && TRACKSUIT_SIZES.every((s) => !isSizeAvailable(s));
 
   const totalPrice = calculateBundlePrice(quantity);
-  const separatePrice = (HOODIE_PRICE + PANTS_PRICE) * quantity;
+  const originalPrice = calculateBundleOriginalPrice(quantity);
 
   const handleAddToCart = () => {
     if (!size) {
@@ -205,29 +205,43 @@ export default function TracksuitEnsemblePage() {
           <h1 className="text-2xl font-bold text-gray-900">{PRODUCT_NAME}</h1>
           <p className="mt-1 text-sm text-gray-600">Full set · {color.label}</p>
 
-          <div className="mt-4 flex items-baseline gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <span className="text-2xl font-bold text-gray-900">{totalPrice} DH</span>
-            <span className="text-lg text-gray-400 line-through">{separatePrice} DH</span>
+            <span className="text-lg text-gray-400 line-through">{originalPrice} DH</span>
+            <span className="rounded bg-red-600 px-2 py-0.5 text-sm font-bold text-white">
+              -{percentOff(originalPrice, totalPrice)}%
+            </span>
           </div>
-          <div className="text-sm text-green-600 font-medium">
-            You save {separatePrice - totalPrice} DH vs. buying separately
+          <div className="text-sm font-medium text-red-600">
+            You save {originalPrice - totalPrice} DH
           </div>
 
-          <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
-            <h4 className="text-sm font-medium text-blue-900 mb-2">💡 SPECIAL OFFER:</h4>
+          <div className="mt-4 p-3 bg-gray-950 text-white rounded-lg">
+            <h4 className="text-sm font-bold mb-2">💡 SPECIAL OFFER:</h4>
             <div className="grid grid-cols-1 gap-2 text-xs">
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className={`flex justify-between p-2 rounded ${
-                    (n < 3 ? quantity === n : quantity >= 3) ? 'bg-blue-100 font-medium' : ''
+                  className={`flex justify-between items-center p-2 rounded ${
+                    quantity === n ? 'bg-white/15 font-medium' : ''
                   }`}
                 >
                   <span>{n} set{n > 1 ? 's' : ''}:</span>
-                  <span>{calculateBundlePrice(n)} DH</span>
+                  <span className="flex items-center gap-2">
+                    <span className="text-gray-400 line-through">{calculateBundleOriginalPrice(n)} DH</span>
+                    <span className="font-bold">{calculateBundlePrice(n)} DH</span>
+                    <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold">
+                      -{percentOff(calculateBundleOriginalPrice(n), calculateBundlePrice(n))}%
+                    </span>
+                  </span>
                 </div>
               ))}
-              <div className="px-2 text-gray-600">Each extra set: −30 DH</div>
+              <div
+                className={`flex justify-between p-2 rounded ${quantity > 3 ? 'bg-white/15 font-medium' : ''}`}
+              >
+                <span>4+ sets:</span>
+                <span className="font-bold">+{TRACK_BUNDLE.extraBundlePrice} DH per extra set</span>
+              </div>
             </div>
           </div>
 

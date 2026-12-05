@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/lib/cart-context';
-import { calculateSweatPrice, getSweatPricePerItem } from '@/lib/pricing';
+import { calculateSweatPrice, getSweatPricePerItem, getPieceDiscount, TRACK_PANTS_BASE_PRICE } from '@/lib/pricing';
 import { FrequentlyBoughtTogether } from '@/components/frequently-bought-together';
 import { ColorSelector } from '@/components/color-selector';
 import {
@@ -82,6 +82,7 @@ export default function TrackPantsBlackPage() {
 
   const totalPrice = calculateSweatPrice(quantity);
   const pricePerItem = getSweatPricePerItem(quantity);
+  const originalTotal = TRACK_PANTS_BASE_PRICE * quantity;
 
   // Fetch only stock data from database (per color)
   useEffect(() => {
@@ -277,33 +278,37 @@ export default function TrackPantsBlackPage() {
           </div>
 
           <div className="mt-4 space-y-1">
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="text-2xl font-bold text-gray-900">{totalPrice} DH</span>
+              <span className="text-lg text-gray-400 line-through">{originalTotal} DH</span>
+              <span className="rounded bg-red-600 px-2 py-0.5 text-sm font-bold text-white">
+                -{Math.round(getPieceDiscount(quantity) * 100)}%
+              </span>
             </div>
-            {quantity > 1 && (
-              <div className="text-sm text-green-600 font-medium">
-                💰 Special bulk pricing applied!
-              </div>
-            )}            {/* Special Offer Table */}
-            <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
-              <h4 className="text-sm font-medium text-blue-900 mb-2">💡 SPECIAL OFFER:</h4>
+            <div className="text-sm font-medium text-red-600">
+              You save {originalTotal - totalPrice} DH
+            </div>
+            {/* Special Offer Table */}
+            <div className="mt-4 p-3 bg-gray-950 text-white rounded-lg">
+              <h4 className="text-sm font-bold mb-2">💡 SPECIAL OFFER:</h4>
               <div className="grid grid-cols-1 gap-2 text-xs">
-                <div className={`flex justify-between p-2 rounded ${quantity === 1 ? 'bg-blue-100 font-medium' : ''}`}>
-                  <span>1 item:</span>
-                  <span>270 DH</span>
+                <div className={`flex justify-between items-center p-2 rounded ${quantity === 1 ? 'bg-white/15 font-medium' : ''}`}>
+                  <span>1 piece:</span>
+                  <span className="flex items-center gap-2">
+                    <span className="text-gray-400 line-through">{TRACK_PANTS_BASE_PRICE} DH</span>
+                    <span className="font-bold">{calculateSweatPrice(1)} DH</span>
+                    <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold">-10%</span>
+                  </span>
                 </div>
-                <div className={`flex justify-between p-2 rounded ${quantity === 2 ? 'bg-blue-100 font-medium' : ''}`}>
-                  <span>2 items:</span>
-                  <span>505 DH</span>
+                <div className={`flex justify-between items-center p-2 rounded ${quantity >= 2 ? 'bg-white/15 font-medium' : ''}`}>
+                  <span>2 pieces:</span>
+                  <span className="flex items-center gap-2">
+                    <span className="text-gray-400 line-through">{TRACK_PANTS_BASE_PRICE * 2} DH</span>
+                    <span className="font-bold">{calculateSweatPrice(2)} DH</span>
+                    <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold">-15%</span>
+                  </span>
                 </div>
-                <div className={`flex justify-between p-2 rounded ${quantity === 3 ? 'bg-blue-100 font-medium' : ''}`}>
-                  <span>3 items:</span>
-                  <span>740 DH</span>
-                </div>
-                <div className={`flex justify-between p-2 rounded ${quantity >= 4 ? 'bg-blue-100 font-medium' : ''}`}>
-                  <span>4+ items:</span>
-                  <span>235 DH each</span>
-                </div>
+                <div className="px-2 text-gray-300">3+ pieces: -15% on every piece</div>
               </div>
             </div>
           </div>

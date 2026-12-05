@@ -2,13 +2,13 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { TRACKSUIT_COLORS } from './tracksuit-colors';
+import { calculateBundlePrice, calculateSweatPrice, calculateTrackSweaterPrice } from './pricing';
 
 // Bundle configuration
 const TRACK_PANTS_IDS = ['sweat', ...TRACKSUIT_COLORS.map((c) => c.pantsId)];
 const ZIPUP_HOODIE_IDS = ['track-sweater', ...TRACKSUIT_COLORS.map((c) => c.hoodieId)];
 const TRACK_BUNDLE = {
   products: [...TRACK_PANTS_IDS, ...ZIPUP_HOODIE_IDS],
-  bundlePrice: 475,
 };
 
 export type Product = {
@@ -182,16 +182,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const remainingSweat = sweatQty - completeBundles;
     const remainingSweater = sweaterQty - completeBundles;
     
-    // Get prices for individual items
-    const sweatPrice = 270; // Track Pants individual price
-    const sweaterPrice = 250; // Track Sweater individual price
-    
-    // Calculate bundle total
-    let total = completeBundles * TRACK_BUNDLE.bundlePrice;
-    
-    // Add remaining individual items at their full price
-    total += remainingSweat * sweatPrice;
-    total += remainingSweater * sweaterPrice;
+    // Get prices for individual items (Black Friday piece discounts)
+    let total = calculateBundlePrice(completeBundles);
+    if (remainingSweat > 0) total += calculateSweatPrice(remainingSweat);
+    if (remainingSweater > 0) total += calculateTrackSweaterPrice(remainingSweater);
     
     // Add other non-bundle items
     const nonBundleItems = items.filter(item => 

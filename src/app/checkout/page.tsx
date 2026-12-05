@@ -12,7 +12,7 @@ import { useCart } from '@/lib/cart-context';
 import { useOrders } from '@/lib/order-context';
 import { useCoupon } from '@/lib/coupon-context';
 import { CouponInput } from '@/components/coupon-input';
-import { calculateCartTotalWithBundles, TRACK_BUNDLE, getTrackBundleCount } from '@/lib/pricing';
+import { calculateCartTotalWithBundles, calculateBundlePrice, calculateBundleSavings, getTrackBundleCount } from '@/lib/pricing';
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -212,10 +212,10 @@ export default function CheckoutPage() {
                 {hasBundleDiscount && (
                   <div className="bg-green-50 p-3 rounded-lg border border-green-200">
                     <p className="text-green-700 text-sm font-medium">
-                      🎉 Bundle Deal! You save {bundleCount * TRACK_BUNDLE.savings} DH
+                      🎉 Bundle Deal! You save {calculateBundleSavings(bundleCount)} DH
                     </p>
                     <p className="text-green-600 text-xs mt-1">
-                      Track Pants + Track Sweater bundle: {TRACK_BUNDLE.bundlePrice} DH
+                      Set price: {calculateBundlePrice(bundleCount)} DH
                     </p>
                   </div>
                 )}

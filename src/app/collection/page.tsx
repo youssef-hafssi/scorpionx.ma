@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { TRACKSUIT_COLORS } from '@/lib/tracksuit-colors';
+import { calculateBundlePrice, calculateBundleOriginalPrice, calculateSweatPrice, calculateTrackSweaterPrice, percentOff, TRACK_PANTS_BASE_PRICE, ZIPUP_HOODIE_BASE_PRICE } from '@/lib/pricing';
 
 export default function CollectionPage() {
   const products: {
@@ -18,30 +19,33 @@ export default function CollectionPage() {
     comingSoon?: boolean;
     onSale: boolean;
     hasColors?: boolean;
+    blackFriday?: boolean;
   }[] = [
     {
       id: 'tracksuit',
       name: 'SCORPIONX TRACKPANTS BAGGY + ZIPUP HOODIE CROPPED',
       description: 'The full set: cropped zip-up hoodie + baggy track pants, in 4 colors.',
-      price: 475,
-      originalPrice: 520,
+      price: calculateBundlePrice(1),
+      originalPrice: calculateBundleOriginalPrice(1),
       image: '/tracksuit/cover.jpg',
       slug: '/tracksuit',
       available: true,
       comingSoon: false,
       onSale: true,
       hasColors: true,
+      blackFriday: true,
     },
     {
       id: 'track-pants-black',
       name: 'SCORPIONX TRACK PANTS BLACK',
       description: 'Premium quality track pants designed for comfort and style. Perfect for everyday wear.',
-      price: 270,
-      originalPrice: 350,
+      price: calculateSweatPrice(1),
+      originalPrice: TRACK_PANTS_BASE_PRICE,
       image: '/bkp.jpeg',
       slug: '/track-pants-black',
       available: true,
       hasColors: true,
+      blackFriday: true,
       comingSoon: false,
       onSale: false,
     },
@@ -49,12 +53,13 @@ export default function CollectionPage() {
       id: 'zipup-hoodie-black',
       name: 'SCORPIONX ZIPUP HOODIE BLACK',
       description: 'Premium cropped zip-up hoodie designed for comfort and style. Perfect for everyday wear.',
-      price: 250,
-      originalPrice: 350,
+      price: calculateTrackSweaterPrice(1),
+      originalPrice: ZIPUP_HOODIE_BASE_PRICE,
       image: '/bk2.jpeg',
       slug: '/zipup-hoodie-black',
       available: true,
       hasColors: true,
+      blackFriday: true,
       comingSoon: false,
       onSale: false,
     },
@@ -158,6 +163,11 @@ export default function CollectionPage() {
                       COMING SOON
                     </div>
                   )}
+                  {product.blackFriday && (
+                    <div className="absolute top-4 left-4 bg-black text-white px-3 py-1 rounded-full text-sm font-bold">
+                      -{percentOff(product.originalPrice, product.price)}%
+                    </div>
+                  )}
                   {product.onSale && !product.comingSoon && (
                     <div className="absolute top-4 right-4 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-bold">
                       SALE
@@ -173,6 +183,16 @@ export default function CollectionPage() {
                 </Link>                <p className="text-gray-600 text-sm mb-4 line-clamp-2 flex-1">
                   {product.description}
                 </p>
+
+                {product.blackFriday && (
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-lg font-bold text-gray-900">{product.price} DH</span>
+                    <span className="text-sm text-gray-400 line-through">{product.originalPrice} DH</span>
+                    <span className="rounded bg-red-600 px-1.5 py-0.5 text-xs font-bold text-white">
+                      -{percentOff(product.originalPrice, product.price)}%
+                    </span>
+                  </div>
+                )}
 
                 {product.hasColors && (
                   <div className="flex gap-2 mb-4">
