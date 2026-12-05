@@ -22,7 +22,7 @@ interface StockInfo {
 
 type StockMap = Record<string, StockInfo>;
 
-const PRODUCT_NAME = 'SCORPIONX TRACKPANTS BAGGY + ZIPUP HOODIE CROPPED';
+const PRODUCT_NAME = 'BASIC TRACK SUIT';
 const ensembleHoodieName = (c: TracksuitColor) => `SCORPIONX ZIPUP HOODIE CROPPED ${c.label.toUpperCase()}`;
 const ensemblePantsName = (c: TracksuitColor) => `SCORPIONX TRACKPANTS BAGGY ${c.label.toUpperCase()}`;
 

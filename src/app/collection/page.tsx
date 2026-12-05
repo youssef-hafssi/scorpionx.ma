@@ -23,7 +23,7 @@ export default function CollectionPage() {
   }[] = [
     {
       id: 'tracksuit',
-      name: 'SCORPIONX TRACKPANTS BAGGY + ZIPUP HOODIE CROPPED',
+      name: 'BASIC TRACK SUIT',
       description: 'The full set: cropped zip-up hoodie + baggy track pants, in 4 colors.',
       price: calculateBundlePrice(1),
       originalPrice: calculateBundleOriginalPrice(1),

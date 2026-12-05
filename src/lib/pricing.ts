@@ -91,9 +91,10 @@ const discountedTotal = (basePrice: number, quantity: number): number => {
   return Math.round(basePrice * quantity * (1 - getPieceDiscount(quantity)));
 };
 
-// Sweat/Track Pants Pricing (1 = 243, 2 = 459, 3 = 689 ...)
+// Sweat/Track Pants Pricing (1 = 239, 2 = 459, 3 = 689 ...)
+export const TRACK_PANTS_SINGLE_PRICE = 239;
 export const calculateSweatPrice = (quantity: number): number =>
-  discountedTotal(TRACK_PANTS_BASE_PRICE, quantity);
+  quantity === 1 ? TRACK_PANTS_SINGLE_PRICE : discountedTotal(TRACK_PANTS_BASE_PRICE, quantity);
 
 export const getSweatPricePerItem = (quantity: number): number => {
   const totalPrice = calculateSweatPrice(quantity);
@@ -148,9 +149,9 @@ export const TRACK_PANTS_IDS = ['sweat', ...TRACKSUIT_COLORS.map((c) => c.pantsI
 export const ZIPUP_HOODIE_IDS = ['track-sweater', ...TRACKSUIT_COLORS.map((c) => c.hoodieId)];
 
 /// Bundle Configuration (Black Friday)
-// Full set (hoodie + pants): 1 = 430, 2 = 799, 3 = 1350, then +350 per extra set
-const BUNDLE_PRICES = [0, 430, 799, 1350];
-const BUNDLE_ORIGINAL_PRICES = [0, 520, 1020, 1650];
+// Full set (hoodie + pants): 1 = 439, 2 = 799, 3 = 1349, then +350 per extra set
+const BUNDLE_PRICES = [0, 439, 799, 1349];
+const BUNDLE_ORIGINAL_PRICES = [0, 520, 1040, 1650];
 
 export const TRACK_BUNDLE = {
   products: [...TRACK_PANTS_IDS, ...ZIPUP_HOODIE_IDS],

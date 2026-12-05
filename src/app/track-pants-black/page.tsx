@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/lib/cart-context';
-import { calculateSweatPrice, getSweatPricePerItem, getPieceDiscount, TRACK_PANTS_BASE_PRICE } from '@/lib/pricing';
+import { calculateSweatPrice, getSweatPricePerItem, percentOff, TRACK_PANTS_BASE_PRICE } from '@/lib/pricing';
 import { FrequentlyBoughtTogether } from '@/components/frequently-bought-together';
 import { ColorSelector } from '@/components/color-selector';
 import {
@@ -282,7 +282,7 @@ export default function TrackPantsBlackPage() {
               <span className="text-2xl font-bold text-gray-900">{totalPrice} DH</span>
               <span className="text-lg text-gray-400 line-through">{originalTotal} DH</span>
               <span className="rounded bg-red-600 px-2 py-0.5 text-sm font-bold text-white">
-                -{Math.round(getPieceDiscount(quantity) * 100)}%
+                -{percentOff(originalTotal, totalPrice)}%
               </span>
             </div>
             <div className="text-sm font-medium text-red-600">
@@ -297,7 +297,7 @@ export default function TrackPantsBlackPage() {
                   <span className="flex items-center gap-2">
                     <span className="text-gray-400 line-through">{TRACK_PANTS_BASE_PRICE} DH</span>
                     <span className="font-bold">{calculateSweatPrice(1)} DH</span>
-                    <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold">-10%</span>
+                    <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold">-{percentOff(TRACK_PANTS_BASE_PRICE, calculateSweatPrice(1))}%</span>
                   </span>
                 </div>
                 <div className={`flex justify-between items-center p-2 rounded ${quantity >= 2 ? 'bg-white/15 font-medium' : ''}`}>
